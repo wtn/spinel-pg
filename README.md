@@ -96,7 +96,8 @@ Updated 2026-12-16, with main at [`b6703be5`](https://github.com/roundhouse-rb/s
 | Unit tests run on CRuby too, and must print the same | Shipped | [v0.1.0](https://github.com/roundhouse-rb/spinel-pg/tree/v0.1.0) |
 | Cooperative transports for fiber schedulers | Next | [#18](https://github.com/roundhouse-rb/spinel-pg/issues/18) |
 | Sockets and TLS from Spinel's own `socket` and `openssl` libraries | Next | [Current bindings](pg/sock.rb) |
-| RBS signatures; `PG::Connection` and `PG::Result` names | Planned | [#20](https://github.com/roundhouse-rb/spinel-pg/issues/20) |
+| The pg gem's `PG::Connection`, `PG::Result`, coders and type maps, on CRuby, Fluxpinel and Spinel | In review | [The pg gem's API](#the-pg-gems-api) |
+| RBS signatures; `PG::Connection` and `PG::Result` names in the compiled client | Planned | [#20](https://github.com/roundhouse-rb/spinel-pg/issues/20) |
 | PostgreSQL 19 in the default test matrix | Planned | [`script/matrix`](script/matrix) |
 | Encodings other than UTF-8 | Not planned | [UTF-8 only](#v01-exclusion-ledger). Open an issue if you need another |
 
@@ -516,6 +517,50 @@ diagnostic cases inject SQLSTATE with `RAISE`. The other violations use
 real failing statements. To build the gem against Homebrew's libpq, run
 `gem install pg --platform=ruby -- --with-pg-config=/opt/homebrew/opt/libpq/bin/pg_config`.
 
+## The pg gem's API
+
+Active Record's PostgreSQL adapter is written against the pg gem:
+`PG::Connection`, `PG::Result`, the coders and the type maps. `pg/gem.rb`
+has those on this package's protocol code. Put `gem/` ahead of the package's
+root on the load path, and `require "pg"` loads it:
+
+```sh
+ruby -I spinel-pg/gem -I spinel-pg app.rb
+spinel -I spinel-pg/gem -I spinel-pg app.rb
+```
+
+These files compile with Spinel; Active Record itself hasn't been tried there.
+`pg.rb` doesn't load them, so programs that use the compiled client are
+unchanged. The two share `pg/wire.rb`, `pg/scram.rb`, `pg/conninfo.rb` and the
+error classes. Sockets come from Ruby's `socket` library and OpenSSL computes
+SCRAM's PBKDF2.
+
+Active Record calls `gem "pg", "~> 1.1"` before it requires pg. RubyGems raises
+`Gem::MissingSpecError` there when the pg gem isn't installed, also with
+`gem/` on the load path. With the pg gem installed, `-I` still puts these
+files ahead of the gem's.
+
+- `PG::VERSION` is the pg release whose API this follows, 1.6.0, and
+  `PG.library_version` is 180000.
+- Messages, error classes and results are the gem's, also for a lost
+  connection. `script/gem_test` compares them with snapshots the gem wrote.
+- `cancel`, `LISTEN`/`NOTIFY`, `COPY` in both directions, notices and
+  `connect_timeout` work here.
+- Left out: binary coders, record and COPY row coders, `BasicTypeMap*`,
+  pipeline mode, single-row mode, large objects, `trace` and nonblocking
+  mode. TLS and the [connection settings](#connection-strings) refused by
+  `PG.connect` are refused here too, and `set_client_encoding` takes UTF8
+  only.
+- `PG::Connection.escape_string` raises for invalid UTF-8, where the gem's
+  returns a string the server refuses.
+- AuthenticationOk in the middle of a SCRAM exchange is refused, as in
+  `PG.connect`. libpq accepts it.
+- A command cut short by `Timeout`, `Thread#raise` or `Thread#kill` leaves the
+  connection usable, as in the gem. On Fluxpinel builds where
+  `Thread.handle_interrupt` ends an `ensure` block run by a `throw`, an
+  exception that lands between a socket call and its bookkeeping can still
+  put the connection out of step.
+
 ## v0.1 exclusion ledger
 
 - **Extended query**: text parameters only, no parameter type OIDs
@@ -560,3 +605,13 @@ real failing statements. To build the gem against Homebrew's libpq, run
   boundaries; assign-then-return; sequential statements). #1773/#1775
   themselves were fixed upstream same-day (spinel a7e42e90) — the
   shapes are kept for compatibility with pre-fix builds.
+- In a compiled program, `transaction` in the pg gem's API commits when its
+  thread is killed, where it should roll back:
+  [matz/spinel#18322](https://github.com/matz/spinel/pull/18322) fixes that.
+  Five lines of `live_test` in `SPINEL=spinel script/gem_test` differ on
+  builds before it.
+- `pg/gem` has workarounds for Spinel
+  1ed67a09dbe299d6ed631394435d202d1f69fd2f: `Connection.new` takes its block as
+  `&block`, `uninterrupted` yields inside `handle_interrupt`'s block,
+  `CompositeCoder` sets its own attributes, `Timestamp` passes `Time` its
+  fields one by one, and the error classes and constants are written out.

@@ -1,0 +1,8 @@
+exec: [[["2"]], 0, 0]
+exec killed: [[["2"]], 0, 0]
+result: [[[["8000000"]], nil], 0, 0]
+block: [[true, false, [["8000000"]]], 0, 1]
+copy: [[["8000000"]], 0, 0]
+transaction: [[["2"]], 0, 0]
+finish: true
+reset: [[["3"]], 0, 0]

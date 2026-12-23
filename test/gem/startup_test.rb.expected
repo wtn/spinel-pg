@@ -1,0 +1,36 @@
+ok: 0
+notice after ok: 0
+N first: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: expected authentication request from server, but received N\n" result=NilClass
+S first: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: expected authentication request from server, but received S\n" result=NilClass
+K first: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: expected authentication request from server, but received K\n" result=NilClass
+Z first: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: expected authentication request from server, but received Z\n" result=NilClass
+T first: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: expected authentication request from server, but received T\n" result=NilClass
+ok twice: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: unexpected response from server; first received character was \"R\"\n" result=NilClass
+scram after ok: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: unexpected response from server; first received character was \"R\"\n" result=NilClass
+scram twice: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: duplicate SASL authentication request\n" result=NilClass
+scram none: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: none of the server's SASL authentication mechanisms are supported\n" result=NilClass
+scram plus: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: server offered SCRAM-SHA-256-PLUS authentication over a non-SSL connection\n" result=NilClass
+scram continue first: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: fe_sendauth: invalid authentication request from server: AUTH_REQ_SASL_CONT without AUTH_REQ_SASL\n" result=NilClass
+scram final first: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: fe_sendauth: invalid authentication request from server: AUTH_REQ_SASL_CONT without AUTH_REQ_SASL\n" result=NilClass
+scram wrong signature: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: incorrect server signature\n" result=NilClass
+scram rounds 0: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: malformed SCRAM message (invalid iteration count)\n" result=NilClass
+scram rounds -1: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: malformed SCRAM message (invalid iteration count)\n" result=NilClass
+scram rounds abc: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: malformed SCRAM message (invalid iteration count)\n" result=NilClass
+scram rounds 2147483648: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: malformed SCRAM message (invalid iteration count)\n" result=NilClass
+scram rounds 99999999999999999999: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: malformed SCRAM message (invalid iteration count)\n" result=NilClass
+scram rounds 1x: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: malformed SCRAM message (invalid iteration count)\n" result=NilClass
+scram rounds : PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: malformed SCRAM message (invalid iteration count)\n" result=NilClass
+no password: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.5999\" failed: fe_sendauth: no password supplied\n" result=NilClass
+ping no password: 0
+ping refused: 1
+ping bad string: PG::Error
+ping bad hash: 3
+ping bad {port: "abc"}: 2
+ping bad port=abc: 2
+ping bad {port: 0}: 2
+ping bad {port: 70000}: 2
+ping bad {sslmode: "nope"}: 3
+ping bad {port: "abc", sslmode: "nope"}: 3
+ping bad {hostaddr: "nope"}: 2
+ping none: 2
+password later: [["", nil], ["p\x00\x00\x00\nlater\x00"], "later"]
