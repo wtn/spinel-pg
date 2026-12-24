@@ -1,0 +1,293 @@
+exec: [[["1", nil, "é", "1.50", "t"], ["2", "x", "", "3", "f"]], ["a", "b", "c", "numeric", "?column?"], 2, 5, 2, "SELECT 2", 2, [{"a" => "1", "b" => nil, "c" => "é", "numeric" => "1.50", "?column?" => "t"}, {"a" => "2", "b" => "x", "c" => "", "numeric" => "3", "?column?" => "f"}], [[23, -1, 4, 0, 0, 0], [25, -1, -1, 0, 0, 0], [25, -1, -1, 0, 0, 0], [1700, -1, -1, 0, 0, 0], [16, -1, 1, 0, 0, 0]], 0, "", nil]
+enc: [#<Encoding:UTF-8>, false, true, false, false]
+oob: ArgumentError: "invalid tuple number 5"
+oob2: ArgumentError: "invalid field number 7"
+ftype oob: ArgumentError: "invalid field number 9"
+fname oob: ArgumentError: "invalid field number 9"
+fnumber: [0, 1]
+fnumber bad: ArgumentError: "Unknown field: zz"
+fnumber ty: TypeError: "wrong argument type Integer (expected String)"
+[] oob: IndexError: "Index 4 is out of range"
+tuple_values: ["1", "x"]
+tuple_values oob: IndexError: "Index 3 is out of range"
+column_values: ["x"]
+column_values oob: IndexError: "no column 4 in result"
+field_values: ["1"]
+field_values bad: IndexError: "no such field 'zzz' in result"
+field_values case: [["1"], ["1"], ["2"]]
+each: true
+clear: [nil, true]
+cleared values: PG::Error: "result has been cleared" result=NilClass
+cleared fields: PG::Error: "result has been cleared" result=NilClass
+cleared cmd_tuples: PG::Error: "result has been cleared" result=NilClass
+cleared result_status: PG::Error: "result has been cleared" result=NilClass
+inspect: #<PG::Result:0x status=PGRES_TUPLES_OK ntuples=1 nfields=1 cmd_tuples=1>
+empty query: [0, "PGRES_EMPTY_QUERY", [], ""]
+command: [1, [], [], "CREATE TABLE", 0]
+insert: [2, "INSERT 0 2", nil]
+returning: [1, "INSERT 0 1", [["3", "z"]]]
+err "insert into t1(a,b) values ('x',1)": PG::UniqueViolation: "ERROR:  duplicate key value violates unique constraint \"t1_a_key\"\nDETAIL:  Key (a)=(x) already exists.\n" result=PG::Result
+err "insert into t1(b) values (1)": PG::NotNullViolation: "ERROR:  null value in column \"a\" of relation \"t1\" violates not-null constraint\nDETAIL:  Failing row contains (5, null, 1).\n" result=PG::Result
+err "insert into t1(a,b) values ('q',-1)": PG::CheckViolation: "ERROR:  new row for relation \"t1\" violates check constraint \"t1_b_check\"\nDETAIL:  Failing row contains (6, q, -1).\n" result=PG::Result
+err "selec 1": PG::SyntaxError: "ERROR:  syntax error at or near \"selec\"\nLINE 1: selec 1\n        ^\n" result=PG::Result
+err "select * from nope": PG::UndefinedTable: "ERROR:  relation \"nope\" does not exist\nLINE 1: select * from nope\n                      ^\n" result=PG::Result
+err "select nope": PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 1: select nope\n               ^\n" result=PG::Result
+err "select 1/0": PG::DivisionByZero: "ERROR:  division by zero\n" result=PG::Result
+err "select 'x'::int": PG::InvalidTextRepresentation: "ERROR:  invalid input syntax for type integer: \"x\"\nLINE 1: select 'x'::int\n               ^\n" result=PG::Result
+err "select 99999999999::int": PG::NumericValueOutOfRange: "ERROR:  integer out of range\n" result=PG::Result
+err "drop table nope": PG::UndefinedTable: "ERROR:  table \"nope\" does not exist\n" result=PG::Result
+err "select 1 as aaaaaaaaaaaaaaaaaaaaaaaaaaa: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 1: ...bbbbbbbbbbbbbbbbbbbbbbbbbbbb, 3 as ccccccccccccc, nope, 4 as...\n                                                             ^\n" result=PG::Result
+err "select 1,\n  2,\n\tnope,\n 3": PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 3:  nope,\n         ^\n" result=PG::Result
+err "select 'éééé', '漢字漢字', nope": PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 1: select 'éééé', '漢字漢字', nope\n                                   ^\n" result=PG::Result
+err "select 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 1: ...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', nope\n                                                                   ^\n" result=PG::Result
+err "select ": #<PG::Result:0x status=PGRES_TUPLES_OK ntuples=1 nfields=0 cmd_tuples=1>
+err "do $$ begin raise exception 'boom' usin: PG::RaiseException: "ERROR:  boom\nDETAIL:  d\nHINT:  h\nCONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE\n" result=PG::Result
+err "do $$ begin execute 'selec 1'; end $$": PG::SyntaxError: "ERROR:  syntax error at or near \"selec\"\nLINE 1: selec 1\n        ^\nQUERY:  selec 1\nCONTEXT:  PL/pgSQL function inline_code_block line 1 at EXECUTE\n" result=PG::Result
+err "do $$ begin raise exception 'x' using e: PG::ServerError: "ERROR:  x\nCONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE\n" result=PG::Result
+err "select 1; select nope; select 2": PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 1: select 1; select nope; select 2\n                         ^\n" result=PG::Result
+err "copy t1 to '/nope/x'": PG::UndefinedFile: "ERROR:  could not open file \"/nope/x\" for writing: No such file or directory\nHINT:  COPY TO instructs the PostgreSQL server process to write a file. You may want a client-side facility such as psql's \\copy.\n" result=PG::Result
+err line 0: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 4: nope\n        ^\n" result=PG::Result
+err line 1: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 2:   nope,\n          ^\n" result=PG::Result
+err line 2: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 3:  nope\n         ^\n" result=PG::Result
+err line 3: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 6: nope\n        ^\n" result=PG::Result
+err line 4: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 1: ...                                                  nope, xxxx...\n                                                             ^\n" result=PG::Result
+err line 5: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist\nLINE 1: ...漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢', nope, '漢...\n                                                              ^\n" result=PG::Result
+verb 0: PG::UniqueViolation: "ERROR:  duplicate key value violates unique constraint \"t1_a_key\"\n" result=PG::Result
+verb 0 pos: PG::UndefinedColumn: "ERROR:  column \"nope\" does not exist at character 8\n" result=PG::Result
+verb 2: PG::UniqueViolation: "ERROR:  23505: duplicate key value violates unique constraint \"t1_a_key\"\nDETAIL:  Key (a)=(x) already exists.\nSCHEMA NAME:  pg_temp\nTABLE NAME:  t1\nCONSTRAINT NAME:  t1_a_key\nLOCATION:  FUNCTION, FILE:LINE\n" result=PG::Result
+verb 2 pos: PG::UndefinedColumn: "ERROR:  42703: column \"nope\" does not exist\nLINE 1: select nope\n               ^\nLOCATION:  FUNCTION, FILE:LINE\n" result=PG::Result
+verb 3: PG::UniqueViolation: "ERROR:  23505\n" result=PG::Result
+verb 3 pos: PG::UndefinedColumn: "ERROR:  42703\n" result=PG::Result
+verb prev: 3
+verbose msg: ERROR:  42703: column "nope" does not exist
+LINE 1: select nope
+               ^
+
+err fields: [7, "PGRES_FATAL_ERROR", true, ["ERROR", "ERROR", "23505", "duplicate key value violates unique constraint \"t1_a_key\"", "Key (a)=(x) already exists.", nil, nil, nil, nil, nil, "pg_temp", "t1", nil, nil, "t1_a_key", "_bt_check_unique"], true, true, 0, 0, [], []]
+sym: TypeError: "no implicit conversion of Symbol into String"
+nilsql: TypeError: "no implicit conversion of nil into String"
+nul: ArgumentError: "string contains null byte"
+nul param: ArgumentError: "string contains null byte"
+params nil: PG::UndefinedParameter: "ERROR:  there is no parameter $1\nLINE 1: select $1::int\n               ^\n" result=PG::Result
+params missing: PG::ProtocolViolation: "ERROR:  bind message supplies 0 parameters, but prepared statement \"\" requires 1\n" result=PG::Result
+params hash: [["5", "\\x00ff", "integer"]]
+nul binary param: [[["\\x610062"]], [["\\x610062"]]]
+nul text param: [ArgumentError, 2, "ROLLBACK"]
+param enc: [[["é", "\\xc3a9"]], [["é", "\\xc3a9"]], [["é", "\\xc3a9"]]]
+sql enc: [["é"]]
+bin result: [[["\x00\x00\x00\x05", "\xC3\xA9"]], #<Encoding:BINARY (ASCII-8BIT)>, 1, 1]
+prepare: [1, ""]
+prepare dup: PG::DuplicatePstatement: "ERROR:  prepared statement \"s1\" already exists\n" result=PG::Result
+exec_prepared: [["2", "x"], ["2", "y"]]
+exec_prepared err: PG::InvalidTextRepresentation: "ERROR:  invalid input syntax for type integer: \"x\"\nCONTEXT:  unnamed portal parameter $1 = '...'\n" result=PG::Result
+exec_prepared missing: PG::InvalidSqlStatementName: "ERROR:  prepared statement \"nope\" does not exist\n" result=PG::Result
+describe_prepared: [1, 2, 23, 20, ["?column?", "a"], 23, []]
+describe nodata: [1, 1, []]
+close_prepared: [1, ""]
+closed: PG::InvalidSqlStatementName: "ERROR:  prepared statement \"s1\" does not exist\n" result=PG::Result
+multi: [["2", "3"]]
+send multi: [[7, [], "ERROR:  syntax error at or near \"selec\"\nLINE 1: select 1; create temp table q(); select 2; selec\n                                                   ^\n"]]
+send multi2: [[[2, [["1"]], "", PG::TypeMapAllStrings], [2, [["2"]], "", PG::TypeMapAllStrings], [7, [], "ERROR:  column \"nope\" does not exist\nLINE 1: select 1; select 2; select nope\n                                   ^\n", PG::TypeMapAllStrings]], nil]
+busy2: PG::UnableToSend: "PQsendQuery another command is already in progress\n" result=NilClass
+ts active: [1, true, false, true, false, true, 0]
+get_last_result none: nil
+txn: [2, 3, [PG::InFailedSqlTransaction, "ERROR:  current transaction is aborted, commands ignored until end of transaction block\n"], 0]
+transaction: 5
+transaction err: RuntimeError: "x"
+after: 0
+transaction return: [:returned, [0, ["return"]]]
+transaction break: [:broken, [0, ["return", "break"]]]
+transaction throw: [:thrown, [0, ["return", "break", "throw"]]]
+transaction rollback: [nil, [0, ["return", "break", "throw"]]]
+transaction raise: ["x", [0, ["return", "break", "throw"]]]
+transaction kill: [0, ["return", "break", "throw"]]
+transaction killed: [0, ["return", "break", "throw"]]
+transaction in rescue: [0, ["return", "break", "throw", "rescue"]]
+transaction return in rescue: [:returned, [0, ["return", "break", "throw", "rescue", "return"]]]
+transaction busy: ["x", [0, ["return", "break", "throw", "rescue", "return"]]]
+ftablecol system: [-1, -6, 1]
+discard in txn: [nil, nil]
+discard bad map: [true, 0, [["1"]]]
+exec_prepared nil: [[["8"]], [["8"]]]
+by class result: NotImplementedError: "type map PG::TypeMapByClass is not suitable to map result values"
+cleared error_message: PG::Error: "result has been cleared" result=NilClass
+cleared error_field: PG::Error: "result has been cleared" result=NilClass
+cleared verbose_error_message: PG::Error: "result has been cleared" result=NilClass
+cleared check: PG::UnableToSend: "" result=NilClass
+cleared error error_message: PG::Error: "result has been cleared" result=NilClass
+cleared error check: PG::UnableToSend: "ERROR:  syntax error at or near \"selec\"\nLINE 1: selec\n        ^\n" result=NilClass
+block exec: 7
+notice: [nil, [[6, "hi", "NOTICE:  hi\n", PG::Result], [6, "w", "WARNING:  w\nDETAIL:  dd\n", PG::Result]]]
+notice proc: ["NOTICE:  hi\n", "NOTICE:  table \"nonesuch\" does not exist, skipping\n"]
+notice check: [PG::ServerError, "WARNING:  w\n"]
+listen: ["foo", ["foo", true, "bar"], nil, nil]
+param status: [String, nil, "UTF8", true]
+param status sym: TypeError: "no implicit conversion of Symbol into String"
+get enc: ["UTF8", #<Encoding:UTF-8>, #<Encoding:UTF-8>]
+set enc: [nil, nil]
+esc it's: ["it''s", "it''s", "'it''s'", "\"it's\"", "\"it's\"", "it''s", "\\x69742773"]
+esc a\b: ["a\\b", "a\\b", " E'a\\\\b'", "\"a\\b\"", "\"a\\b\"", "a\\\\b", "\\x615c62"]
+esc é': ["é''", "é''", "'é'''", "\"é'\"", "\"é'\"", "\\303\\251''", "\\xc3a927"]
+esc : ["", "", "''", "\"\"", "\"\"", "", "\\x"]
+esc inval: PG::Error: "invalid multibyte character\n" result=NilClass
+esc inval2: PG::Error: "incomplete multibyte character\n" result=NilClass
+esc sym: TypeError: "no implicit conversion of Symbol into String"
+esc nul: ArgumentError: "string contains null byte"
+esc enc: [#<Encoding:UTF-8>, "\\xff00", #<Encoding:BINARY (ASCII-8BIT)>, "\\377\\000''\\\\a"]
+to_str: ["a''\\b", "a''\\b", " E'a''\\\\b'", "\"a'\\b\"", "\"a'\\b\"", "\"a'\\b\""]
+to_str sql: [[["1"]], [["1"]], "", [["1"]], ""]
+to_str enc: TypeError: "wrong argument type Str (expected String)"
+to_str bytea: TypeError: "wrong argument type Str (expected String)"
+to_str unesc: TypeError: "wrong argument type Str (expected String)"
+unesc ty: TypeError: "wrong argument type Symbol (expected String)"
+unesc nil: TypeError: "wrong argument type nil (expected String)"
+unesc nul: ArgumentError: "string contains null byte"
+escape_string "a\xFF" UTF-8: PG::Error: "invalid multibyte character\n" result=NilClass
+escape_literal "a\xFF" UTF-8: PG::Error: "invalid multibyte character\n" result=NilClass
+escape_identifier "a\xFF" UTF-8: PG::Error: "invalid multibyte character\n" result=NilClass
+escape_string "a\xFF" ASCII-8BIT: PG::Error: "invalid multibyte character\n" result=NilClass
+escape_literal "a\xFF" ASCII-8BIT: PG::Error: "invalid multibyte character\n" result=NilClass
+escape_identifier "a\xFF" ASCII-8BIT: PG::Error: "invalid multibyte character\n" result=NilClass
+escape_string "a\xC3" ASCII-8BIT: PG::Error: "incomplete multibyte character\n" result=NilClass
+escape_literal "a\xC3" ASCII-8BIT: PG::Error: "incomplete multibyte character\n" result=NilClass
+escape_identifier "a\xC3" ASCII-8BIT: PG::Error: "incomplete multibyte character\n" result=NilClass
+escape_string "\xC3\xA9" ASCII-8BIT: ["é", #<Encoding:UTF-8>]
+escape_literal "\xC3\xA9" ASCII-8BIT: ["'é'", #<Encoding:UTF-8>]
+escape_identifier "\xC3\xA9" ASCII-8BIT: ["\"é\"", #<Encoding:UTF-8>]
+escape_string "\xC3\xA9'\\" ASCII-8BIT: ["é''\\", #<Encoding:UTF-8>]
+escape_literal "\xC3\xA9'\\" ASCII-8BIT: [" E'é''\\\\'", #<Encoding:UTF-8>]
+escape_identifier "\xC3\xA9'\\" ASCII-8BIT: ["\"é'\\\"", #<Encoding:UTF-8>]
+to_str sql enc: [["é"]]
+ident: ["\"a\".\"b\"\"c\"", #<Encoding:UTF-8>]
+ident sym: TypeError: "no implicit conversion of Symbol into String"
+ident nul: ArgumentError: "string contains null byte"
+std off: ["a\\\\''", "a\\\\", "\\\\xff5c", "\\\\377\\\\\\\\", "a\\", "\\377\\\\"]
+unesc "\\x00ff41": ["\x00\xFFA", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc "abc": ["abc", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc "a\\\\b\\000\\377": ["a\\b\x00\xFF", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc "\\x0": ["", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc "\\xzz": ["", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc "": ["", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc "\\x 41 42": ["AB", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc "a\\": ["a", #<Encoding:BINARY (ASCII-8BIT)>]
+unesc bad "\\x41\xFF": ["A"]
+unesc bad "\\x4\xFF1": [""]
+unesc bad "a\xFF": ["a\xFF"]
+by oid: [[[1, true, "x", nil]], 1, [{"?column?" => "x", "int4" => nil}], 2, PG::TypeMapByOid]
+by oid conn: [[1, "2"]]
+default: [[1, "A", "x"]]
+bad tm: TypeError: "wrong argument type Integer (expected PG::TypeMap)"
+rm: [PG::TextDecoder::Boolean, 1]
+by class: [["5", "t", "s", "bigint", nil]]
+by col: [[1, "2"]]
+by col bad: ArgumentError: "number of result fields (2) does not match number of mapped columns (1)"
+by col bad empty: ArgumentError: "number of result fields (2) does not match number of mapped columns (1)"
+by col bad kept: [2, [[1, nil]]]
+by col bad default: ArgumentError: "number of result fields (2) does not match number of mapped columns (1)"
+by col bad conn: ArgumentError: "number of result fields (2) does not match number of mapped columns (1)"
+by col bad conn err: ArgumentError: "number of result fields (0) does not match number of mapped columns (1)"
+param default PG::TypeMapByColumn: [["{\"a\":1}"]]
+param default PG::TypeMapByClass: [["{\"a\":1}"]]
+param default PG::TypeMapByOid: NotImplementedError: "type map PG::TypeMapByOid is not suitable to map query params"
+param default bad: ArgumentError: "number of result fields (2) does not match number of mapped columns (1)"
+copy in: ["COPY 2", [["5"]]]
+copy fail: PG::QueryCanceled: "ERROR:  COPY from stdin failed: no\nCONTEXT:  COPY t1, line 1\n" result=PG::Result
+copy out: [["1\n", "2\n"], "COPY 2"]
+copy out enc: [[["\xC3\xA9\n", #<Encoding:BINARY (ASCII-8BIT)>]], [["PGCOPY\n\xFF\r\n\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x02\xC3\xA9", #<Encoding:BINARY (ASCII-8BIT)>], ["\xFF\xFF", #<Encoding:BINARY (ASCII-8BIT)>]]]
+copy_data in: ["COPY 1", [["1"]]]
+copy_data in raise: RuntimeError: "x"
+copy_data in raised: [0, [["0"]]]
+copy_data in bad: PG::InvalidTextRepresentation: "ERROR:  invalid input syntax for type integer: \"y\"\nCONTEXT:  COPY t1, line 1, column b: \"y\"\n" result=PG::Result
+copy_data in other: PG::LostCopyState: "no COPY in progress\n (probably by executing another SQL query while running a COPY command)" result=NilClass
+copy_data out: ["COPY 2", ["1\n", "2\n"]]
+copy_data out part: PG::NotAllCopyDataRetrieved: "Not all COPY data retrieved" result=NilClass
+copy_data out other: PG::LostCopyState: "Lost COPY state (probably by executing another SQL query while running a COPY command)" result=NilClass
+copy_data out raise: RuntimeError: "x"
+copy_data none: ArgumentError: "SQL command is no COPY statement: select 1"
+copy_data after: [0, [["1"]]]
+copy abandon: [["1"]]
+copy abandon2: [["1"]]
+copy ext: ["COPY 1", [["1"]]]
+copy status: [4, 1, 2]
+cancel: [nil, [PG::QueryCanceled, "ERROR:  canceling statement due to user request\n"]]
+cancel idle: [nil, [["1"]]]
+big: [5000, "5000", 1000]
+big out: ["3000000", true]
+status: [0, false, true, 16466, "postgres", "spinel_test", "", "", "", 3]
+reset: [true, true, [["1"]], 0]
+env: [nil, PG::QueryCanceled, [["1"]], true]
+five args: ["postgres", "Asia/Tokyo"]
+five args hash: ["postgres", ""]
+env later: [true, ["", nil], true]
+settings kept: ["postgres", "-c TimeZone=UTC", [["postgres"]], "16466"]
+dead exec: PG::ConnectionBad: "PQconsumeInput() FATAL:  terminating connection due to administrator command\nserver closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n" result=NilClass
+dead exec2: PG::ConnectionBad: "PQsocket() can't get socket descriptor" result=NilClass
+dead send: PG::UnableToSend: "PQsendQuery no connection to the server\n" result=NilClass
+dead flush: PG::Error: "no connection to the server\n" result=NilClass
+dead get_result: #<PG::Result:0x status=PGRES_FATAL_ERROR ntuples=0 nfields=0 cmd_tuples=0>
+dead discard: PG::ConnectionBad: "PQsocket() can't get socket descriptor" result=NilClass
+dead sv: PG::ConnectionBad: "PQserverVersion() can't get server version" result=NilClass
+dead ps: String
+dead esc: a''
+dead sock: PG::ConnectionBad: "PQsocket() can't get socket descriptor" result=NilClass
+dead cancel: String
+dead reset: [["2"]]
+NOTICE "FATAL:  terminating connection due to administrator command\n"
+idle consume: [nil, nil, 0]
+idle consume2: PG::ConnectionBad: "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n" result=NilClass
+idle status: 1
+idle send: PG::UnableToSend: "PQsendQuery no connection to the server\n" result=NilClass
+idle get: nil
+async: nil
+async status: 0
+async send: nil
+async results: [[7, "FATAL:  terminating connection due to administrator command\n", "57P01"], [PG::ConnectionBad, "PQconsumeInput() FATAL:  terminating connection due to administrator command\nserver closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"]]
+async after: [1, "FATAL:  terminating connection due to administrator command\nserver closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"]
+mid results: [[7, "FATAL:  terminating connection due to administrator command\n", "57P01"], [PG::ConnectionBad, "PQconsumeInput() FATAL:  terminating connection due to administrator command\nserver closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"]]
+mid copy get_copy_data: PG::ConnectionBad: "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n" result=NilClass
+mid copy after: [1, [[7, "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"], nil]]
+mid copy discard_results: false
+mid copy after: [1, [[7, "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n"], nil]]
+copy in lost false 0: true
+copy in lost false 1: true
+copy in lost false end: true
+copy in lost false result: [7, "FATAL:  terminating connection due to administrator command\nCONTEXT:  COPY t4, line 1\n"]
+copy in lost false after: [0, PG::ConnectionBad]
+copy in lost true 0: true
+copy in lost true 1: true
+copy in lost true end: PG::Error: "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n" result=NilClass
+copy in lost true result: [7, "FATAL:  terminating connection due to administrator command\nCONTEXT:  COPY t4, line 1\n"]
+copy in lost true after: [1, #<PG::Result:0x status=PGRES_FATAL_ERROR ntuples=0 nfields=0 cmd_tuples=0>]
+finish: nil
+finished?: true
+fin status: PG::ConnectionBad: "connection is closed" result=NilClass
+fin transaction_status: PG::ConnectionBad: "connection is closed" result=NilClass
+fin server_version: PG::ConnectionBad: "connection is closed" result=NilClass
+fin backend_pid: PG::ConnectionBad: "connection is closed" result=NilClass
+fin socket_io: PG::ConnectionBad: "connection is closed" result=NilClass
+fin finish: PG::ConnectionBad: "connection is closed" result=NilClass
+fin get_result: PG::ConnectionBad: "connection is closed" result=NilClass
+fin discard_results: PG::ConnectionBad: "connection is closed" result=NilClass
+fin error_message: PG::ConnectionBad: "connection is closed" result=NilClass
+fin host: PG::ConnectionBad: "connection is closed" result=NilClass
+fin is_busy: PG::ConnectionBad: "connection is closed" result=NilClass
+fin consume_input: PG::ConnectionBad: "connection is closed" result=NilClass
+fin flush: PG::ConnectionBad: "connection is closed" result=NilClass
+fin exec: PG::ConnectionBad: "connection is closed" result=NilClass
+fin esc: PG::ConnectionBad: "connection is closed" result=NilClass
+fin esc literal: PG::ConnectionBad: "connection is closed" result=NilClass
+fin esc ident: PG::ConnectionBad: "connection is closed" result=NilClass
+fin copy: PG::ConnectionBad: "connection is closed" result=NilClass
+fin ps: PG::ConnectionBad: "connection is closed" result=NilClass
+fin send: PG::ConnectionBad: "connection is closed" result=NilClass
+fin inspect: #<PG::Connection:0x finished>
+fin cancel: connection is closed
+fin reset: [true, false, [["4"]]]
+conn nodb: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.16466\" failed: FATAL:  database \"nope_db\" does not exist\n" result=NilClass
+conn nouser: PG::ConnectionBad: "connection to server on socket \"HOST/.s.PGSQL.16466\" failed: FATAL:  role \"nope_user\" does not exist\n" result=NilClass
+conn nosock: PG::ConnectionBad: "connection to server on socket \"/nonexist/.s.PGSQL.5\" failed: No such file or directory\n\tIs the server running locally and accepting connections on that socket?\n" result=NilClass
+conn noport: PG::ConnectionBad: "connection to server at \"127.0.0.1\", port 1 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?\n" result=NilClass
+conn block: 3
+conn opts: ["Asia/Tokyo", [["zz"]]]
+defaults: [[:service, :user, :password, :passfile, :channel_binding, :connect_timeout, :dbname, :host, :hostaddr, :port, :client_encoding, :options, :application_name, :fallback_application_name, :keepalives, :keepalives_idle, :keepalives_interval, :keepalives_count, :tcp_user_timeout, :sslmode, :sslnegotiation, :sslcompression, :sslcert, :sslkey, :sslcertmode, :sslpassword, :sslrootcert, :sslcrl, :sslcrldir, :sslsni, :requirepeer, :require_auth, :min_protocol_version, :max_protocol_version, :ssl_min_protocol_version, :ssl_max_protocol_version, :gssencmode, :krbsrvname, :gsslib, :gssdelegation, :replication, :target_session_attrs, :load_balance_hosts, :scram_client_key, :scram_server_key, :oauth_issuer, :oauth_client_id, :oauth_client_secret, :oauth_scope, :sslkeylogfile], true, "16466", "postgres", "spinel_test"]
+parse: [["host", "a"], ["port", "5"]]

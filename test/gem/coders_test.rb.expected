@@ -1,0 +1,222 @@
+PG::TextDecoder::Integer 1: [1, Integer]
+PG::TextDecoder::Integer -5: [-5, Integer]
+PG::TextDecoder::Integer 123456789012345678901234567890: [123456789012345678901234567890, Integer]
+PG::TextDecoder::Integer 0: [0, Integer]
+PG::TextDecoder::Float 1.5: [1.5, Float]
+PG::TextDecoder::Float NaN: [NaN, Float]
+PG::TextDecoder::Float Infinity: [Infinity, Float]
+PG::TextDecoder::Float -Infinity: [-Infinity, Float]
+PG::TextDecoder::Float 1e10: [10000000000.0, Float]
+PG::TextDecoder::Float 3: [3.0, Float]
+PG::TextDecoder::Numeric 1.50: [0.15e1, BigDecimal]
+PG::TextDecoder::Numeric NaN: [NaN, BigDecimal]
+PG::TextDecoder::Numeric 100: [0.1e3, BigDecimal]
+PG::TextDecoder::Numeric -0.001: [-0.1e-2, BigDecimal]
+PG::TextDecoder::Numeric Infinity: [Infinity, BigDecimal]
+PG::TextDecoder::Boolean t: [true, TrueClass]
+PG::TextDecoder::Boolean f: [false, FalseClass]
+PG::TextDecoder::Date 2020-02-29: [#<Date: 2020-02-29 ((2458909j,0s,0n),+0s,-Infj)>, Date]
+PG::TextDecoder::Date infinity: ["infinity", String]
+PG::TextDecoder::Date -infinity: ["-infinity", String]
+PG::TextDecoder::Date 0044-03-15 BC: ["0044-03-15 BC", String]
+PG::TextDecoder::Date 12345-01-02: ["12345-01-02", String]
+PG::TextDecoder::Date junk: ["junk", String]
+PG::TextDecoder::Bytea \x4142: ["AB", String]
+PG::TextDecoder::Bytea a\\: ["a\\", String]
+PG::TextDecoder::JSON {"a":[1,null]}: [{"a" => [1, nil]}, Hash]
+PG::TextDecoder::JSON 3: [3, Integer]
+PG::TextDecoder::Identifier abc: [["abc"], Array]
+PG::TextDecoder::Identifier "a""b"."c": [["a\"b", "c"], Array]
+PG::TextDecoder::Identifier a.b: [["a", "b"], Array]
+PG::TextDecoder::String x: ["x", String]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03: ["2020-02-29 01:02:03.000000000 +00:00", true]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03.5: ["2020-02-29 01:02:03.500000000 +00:00", true]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03.123456+05:30: ["2020-02-29 01:02:03.123456000 +05:30", false]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03.000001-08: ["2020-02-29 01:02:03.000001000 -08:00", false]
+PG::TextDecoder::Timestamp 0044-03-15 01:02:03 BC: ["-0043-03-15 01:02:03.000000000 +00:00", true]
+PG::TextDecoder::Timestamp infinity: infinity
+PG::TextDecoder::Timestamp -infinity: -infinity
+PG::TextDecoder::Timestamp junk: junk
+PG::TextDecoder::Timestamp 2020-02-29: 2020-02-29
+PG::TextDecoder::Timestamp 12345-01-02 00:00:00: ["12345-01-02 00:00:00.000000000 +00:00", true]
+PG::TextDecoder::Timestamp 1883-01-01 00:00:00-07:52:58: ["1883-01-01 00:00:00.000000000 -07:52", false]
+PG::TextDecoder::TimestampUtc 2020-02-29 01:02:03: ["2020-02-29 01:02:03.000000000 +00:00", true]
+PG::TextDecoder::TimestampUtc 2020-02-29 01:02:03.5: ["2020-02-29 01:02:03.500000000 +00:00", true]
+PG::TextDecoder::TimestampUtc 2020-02-29 01:02:03.123456+05:30: ["2020-02-29 01:02:03.123456000 +05:30", false]
+PG::TextDecoder::TimestampUtc 2020-02-29 01:02:03.000001-08: ["2020-02-29 01:02:03.000001000 -08:00", false]
+PG::TextDecoder::TimestampUtc 0044-03-15 01:02:03 BC: ["-0043-03-15 01:02:03.000000000 +00:00", true]
+PG::TextDecoder::TimestampUtc infinity: infinity
+PG::TextDecoder::TimestampUtc -infinity: -infinity
+PG::TextDecoder::TimestampUtc junk: junk
+PG::TextDecoder::TimestampUtc 2020-02-29: 2020-02-29
+PG::TextDecoder::TimestampUtc 12345-01-02 00:00:00: ["12345-01-02 00:00:00.000000000 +00:00", true]
+PG::TextDecoder::TimestampUtc 1883-01-01 00:00:00-07:52:58: ["1883-01-01 00:00:00.000000000 -07:52", false]
+PG::TextDecoder::TimestampUtcToLocal 2020-02-29 01:02:03: ["2020-02-28 19:02:03.000000000 -06:00", false]
+PG::TextDecoder::TimestampUtcToLocal 2020-02-29 01:02:03.5: ["2020-02-28 19:02:03.500000000 -06:00", false]
+PG::TextDecoder::TimestampUtcToLocal 2020-02-29 01:02:03.123456+05:30: ["2020-02-29 01:02:03.123456000 +05:30", false]
+PG::TextDecoder::TimestampUtcToLocal 2020-02-29 01:02:03.000001-08: ["2020-02-29 01:02:03.000001000 -08:00", false]
+PG::TextDecoder::TimestampUtcToLocal 0044-03-15 01:02:03 BC: ["-0043-03-14 19:02:03.000000000 -06:00", false]
+PG::TextDecoder::TimestampUtcToLocal infinity: infinity
+PG::TextDecoder::TimestampUtcToLocal -infinity: -infinity
+PG::TextDecoder::TimestampUtcToLocal junk: junk
+PG::TextDecoder::TimestampUtcToLocal 2020-02-29: 2020-02-29
+PG::TextDecoder::TimestampUtcToLocal 12345-01-02 00:00:00: ["12345-01-01 18:00:00.000000000 -06:00", false]
+PG::TextDecoder::TimestampUtcToLocal 1883-01-01 00:00:00-07:52:58: ["1883-01-01 00:00:00.000000000 -07:52", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03: ["2020-02-29 01:02:03.000000000 -06:00", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03.5: ["2020-02-29 01:02:03.500000000 -06:00", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03.123456+05:30: ["2020-02-29 01:02:03.123456000 +05:30", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03.000001-08: ["2020-02-29 01:02:03.000001000 -08:00", false]
+PG::TextDecoder::TimestampLocal 0044-03-15 01:02:03 BC: ["-0043-03-15 01:02:03.000000000 -06:00", false]
+PG::TextDecoder::TimestampLocal infinity: infinity
+PG::TextDecoder::TimestampLocal -infinity: -infinity
+PG::TextDecoder::TimestampLocal junk: junk
+PG::TextDecoder::TimestampLocal 2020-02-29: 2020-02-29
+PG::TextDecoder::TimestampLocal 12345-01-02 00:00:00: ["12345-01-02 00:00:00.000000000 -06:00", false]
+PG::TextDecoder::TimestampLocal 1883-01-01 00:00:00-07:52:58: ["1883-01-01 00:00:00.000000000 -07:52", false]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03: ["2020-02-29 01:02:03.000000000 +00:00", true]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03.5: ["2020-02-29 01:02:03.500000000 +00:00", true]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03.123456+05:30: ["2020-02-29 01:02:03.123456000 +05:30", false]
+PG::TextDecoder::Timestamp 2020-02-29 01:02:03.000001-08: ["2020-02-29 01:02:03.000001000 -08:00", false]
+PG::TextDecoder::Timestamp 0044-03-15 01:02:03 BC: ["-0043-03-15 01:02:03.000000000 +00:00", true]
+PG::TextDecoder::Timestamp infinity: infinity
+PG::TextDecoder::Timestamp -infinity: -infinity
+PG::TextDecoder::Timestamp junk: junk
+PG::TextDecoder::Timestamp 2020-02-29: 2020-02-29
+PG::TextDecoder::Timestamp 12345-01-02 00:00:00: ["12345-01-02 00:00:00.000000000 +00:00", true]
+PG::TextDecoder::Timestamp 1883-01-01 00:00:00-07:52:58: ["1883-01-01 00:00:00.000000000 -07:52", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03: ["2020-02-29 01:02:03.000000000 -06:00", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03.5: ["2020-02-29 01:02:03.500000000 -06:00", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03.123456+05:30: ["2020-02-29 01:02:03.123456000 +05:30", false]
+PG::TextDecoder::TimestampLocal 2020-02-29 01:02:03.000001-08: ["2020-02-29 01:02:03.000001000 -08:00", false]
+PG::TextDecoder::TimestampLocal 0044-03-15 01:02:03 BC: ["-0043-03-15 01:02:03.000000000 -06:00", false]
+PG::TextDecoder::TimestampLocal infinity: infinity
+PG::TextDecoder::TimestampLocal -infinity: -infinity
+PG::TextDecoder::TimestampLocal junk: junk
+PG::TextDecoder::TimestampLocal 2020-02-29: 2020-02-29
+PG::TextDecoder::TimestampLocal 12345-01-02 00:00:00: ["12345-01-02 00:00:00.000000000 -06:00", false]
+PG::TextDecoder::TimestampLocal 1883-01-01 00:00:00-07:52:58: ["1883-01-01 00:00:00.000000000 -07:52", false]
+nils: [nil, nil, nil, nil, nil, nil, nil, nil]
+dec arr {}: []
+dec arr {1,2}: ["1", "2"]
+dec arr {a,NULL,"NULL",""}: ["a", nil, "NULL", ""]
+dec arr {{1,2},{3,4}}: [["1", "2"], ["3", "4"]]
+dec arr {"a\"b","c\\d"," e "}: ["a\"b", "c\\d", " e "]
+dec arr [0:1]={a,b}: ["a", "b"]
+dec arr {"a,b",c}: ["a,b", "c"]
+dec arr {null}: ["null"]
+dec arr [1:1][2:3]={{a,b}}: [["a", "b"]]
+dec arr {{},{}}: [[], []]
+dec arr {"{}",é}: ["{}", "é"]
+dec arr {a b}: ["a b"]
+dec arr {a\,b,c}: ["a\\", "b", "c"]
+dec arr junk: []
+dec arr {a: []
+dec arr : []
+dec arr {a}x: ["a"]
+dec arr {"a: []
+dec arr {a,}: ["a", ""]
+dec arr {a}}: ["a"]
+dec arr int: [1, [2, nil]]
+dec arr int {1,2}: [1, 2]
+dec arr int {}: []
+dec arr int {-1,NULL,99999999999999999999}: [-1, nil, 99999999999999999999]
+dec arr int [0:1]={3,4}: [3, 4]
+dec arr int {"5",6}: [5, 6]
+dec arr int {007,8}: [7, 8]
+dec arr int {{1},{2}}: [[1], [2]]
+dec arr box: ["(1,2),(3,4)", "(5,6),(7,8)"]
+enc arr []: ["{}", "{}", "{}"]
+enc arr [1, 2]: ["{1,2}", "{1;2}", "{1,2}"]
+enc arr ["a", nil, "NULL", "null", ""]: ["{a,NULL,\"NULL\",\"null\",\"\"}", "{a;NULL;\"NULL\";\"null\";\"\"}", "{a,NULL,NULL,null,}"]
+enc arr [[1, 2], [3]]: ["{{1,2},{3}}", "{{1;2};{3}}", "{{1,2},{3}}"]
+enc arr ["a\"b", "c\\d", " e", "f,g", "{", "h i", "\t", "a;b", "\v", "\f"]: ["{\"a\\\"b\",\"c\\\\d\",\" e\",\"f,g\",\"{\",\"h i\",\"\t\",a;b,\"\v\",\"\f\"}", "{\"a\\\"b\";\"c\\\\d\";\" e\";f,g;\"{\";\"h i\";\"\t\";\"a;b\";\"\v\";\"\f\"}", "{a\"b,c\\d, e,f,g,{,h i,\t,a;b,\v,\f}"]
+enc arr [true, 1.5]: ["{true,1.5}", "{true;1.5}", "{true,1.5}"]
+enc arr [:a]: ["{a}", "{a}", "{a}"]
+enc arr nil: [nil, nil, nil]
+enc arr "x": ["x", "x", "x"]
+enc arr 5: ["5", "5", "5"]
+enc arr int: {1,NULL,3,{4,5.7}}
+enc arr bool: {t,f,NULL}
+enc int: ["5", "7", "5.9", "1208925819614629174706176"]
+enc int bad: 0
+enc bool: ["t", "f", "x"]
+enc float: ["1.5", "1e20", "NaN", "Infinity", "3.0", "1e-10"]
+enc num: ["1.5", "1000000000000000000000000000000.0", "5", "1.5"]
+enc str: ["a", "\\xff", "\"a\".\"b\"", "{\"a\":1}", "2020-01-02"]
+enc ts: ["1970-01-01 00:00:00.123456789", "1970-01-01 02:00:00.123456789", "1970-01-01 02:00:00.123456789 +02:00"]
+coder: [{oid: 23, format: 0, flags: 0, name: "int4"}, "int4:TD", true, "int4", {oid: 0, format: 0, flags: 0, name: "x", elements_type: nil, needs_quotation: true, delimiter: ","}, {oid: 5, format: 0, flags: 0, name: nil}, {oid: 5, format: 0, flags: 3, name: nil}, "PG::TextEncoder::Integer:TE"]
+enc int numeric: ["5", "1", "-7"]
+enc arr quoted: ["{\"t,f\",\"NULL\",\"\",t}", "{\"-1\"-2}"]
+enc arr json: {"[1,2]","{\"a\":\"b\"}",NULL}
+enc arr dim 1 [1, 2]: {1,2}
+enc arr dim 2 [[1, 2], [3]]: {{1,2},{3}}
+enc arr dim 2 [[1, [2]]]: {{1,[2]}}
+enc arr dim 2 [1, 2]: ArgumentError: "less array dimensions to encode (1) than expected (2)"
+enc arr dim 2 [nil]: ArgumentError: "less array dimensions to encode (1) than expected (2)"
+enc arr dim 2 []: ArgumentError: "less array dimensions to encode (1) than expected (2)"
+enc arr dim 2 [[], []]: {{},{}}
+enc arr dim 1 []: {}
+enc arr dim 0 [1]: ArgumentError: "less array dimensions to encode (1) than expected (0)"
+dec arr raise {1}: ["1"]
+dec arr raise {}: []
+dec arr raise {1: TypeError: "premature end of the array string"
+dec arr raise 1: TypeError: "array value must start with \"{\" or dimension information"
+dec arr raise : TypeError: "array value must start with \"{\" or dimension information"
+dec arr raise {1}x: TypeError: "malformed array literal: Junk after closing right brace."
+dec arr raise {1} : ["1"]
+dec arr raise  {1}: ["1"]
+dec arr raise {{1},{2}}: [["1"], ["2"]]
+dec arr raise {{1}: TypeError: "premature end of the array string"
+dec arr raise {"a: TypeError: "premature end of the array string"
+dec arr raise {"a\"}"}: ["a\"}"]
+dec arr raise [0:1]={a,b}: ["a", "b"]
+dec arr raise [0:1] = {a,b}: ["a", "b"]
+dec arr raise [0:1{a}: TypeError: "missing \"]\" in array dimensions"
+dec arr raise [0:1]{a}: TypeError: "missing assignment operator"
+dec arr raise {a}}: TypeError: "malformed array literal: Junk after closing right brace."
+dec arr int raise: TypeError: "premature end of the array string"
+dec arr place: [["a", 2, 3], ["b", 2, 3], [["c", 2, 3]], nil]
+dec arr no place: [["a", -1, -1]]
+enc nil PG::TextEncoder::String: [nil]
+enc nil PG::TextEncoder::Integer: [nil]
+enc nil PG::TextEncoder::Float: [nil]
+enc nil PG::TextEncoder::Numeric: [nil]
+enc nil PG::TextEncoder::Boolean: [nil]
+enc nil PG::TextEncoder::Bytea: [nil]
+enc nil PG::TextEncoder::Identifier: [nil]
+enc nil PG::TextEncoder::JSON: ["null"]
+enc nil PG::TextEncoder::Date: [nil]
+enc nil PG::TextEncoder::TimestampUtc: [nil]
+enc nil PG::TextEncoder::TimestampWithoutTimeZone: [nil]
+enc nil PG::TextEncoder::TimestampWithTimeZone: [nil]
+enc nil PG::TextEncoder::Array: [nil]
+dec arr odd { "a" }: [[" a "], [" a "]]
+dec arr odd {a"b"c}: [["abc"], ["abc"]]
+dec arr odd {"NULL"}: [["NULL"], ["NULL"]]
+dec arr odd {"a"b}: [["ab"], ["ab"]]
+dec arr odd {,1}: [["", "1"], ["", "1"]]
+dec arr odd {1,,2}: [["1", "", "2"], ["1", "", "2"]]
+dec arr odd {a,b: [["a"], "premature end of the array string"]
+dec arr odd {{a},b: [[["a"]], "premature end of the array string"]
+dec arr odd {{a}b,c}: [[["a"], "c"], [["a"], "c"]]
+dec arr odd {a{b},c}: [[["b"], "c"], [["b"], "c"]]
+dec arr odd {""}: [[""], [""]]
+dec arr odd {{""},{}}: [[[""], []], [[""], []]]
+dec ident : [""]
+dec ident "": [""]
+dec ident a.: ["a", ""]
+dec ident .a: ["", "a"]
+dec arr joined {{1}{2}}: [["1"], ["2"]]
+dec arr joined {{1}{2},3}: [["1"], ["2"], "3"]
+dec arr joined {{{1}}{{2}}}: [[["1"]], [["2"]]]
+dec arr joined {{1}{}}: [["1"], []]
+dec ident odd "a"x.b: ["ax", "b"]
+dec ident odd "unclosed: ["unclosed"]
+dec ident odd a"b"c: ["abc"]
+dec ident odd a""b: ["ab"]
+dec ident odd "a""b"c: ["a\"bc"]
+dec ident odd "a.b: ["a.b"]
+dec ident odd "a".": ["a", ""]
+dec ident odd """a": ["\"a"]
+dec ident odd "a"": ["a\""]
+dec ident odd x."a.b".c.: ["x", "a.b", "c", ""]

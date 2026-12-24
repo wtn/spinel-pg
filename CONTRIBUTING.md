@@ -35,6 +35,8 @@ spin test                       # full suite (or pass test/<file>.rb)
 - **Live lanes** (`test/live_*_test.rb`, with `.expected` snapshots) initdb throwaway clusters under `/tmp/spinel-pg-*`, bind localhost ports `16450`–`16463` (keeping `16459` closed) and Unix sockets, and tear them down. They need `initdb`, `pg_ctl`, and `postgres` on `PATH`, cannot run as `root`, and must not run concurrently. `(cached)` only reuses the compiled binary; the test still runs.
 - `script/matrix` honors `PG18_BIN`, `PG17_BIN`, `PG_VERSIONS`, `SPIN`, and `RUBY`, and clears ambient `PG*` variables.
 
+- **The pg gem's API** (`pg/gem.rb`) has its own tests in `test/gem`, which `spin test` doesn't run. `script/gem_test` starts a throwaway server and runs them on CRuby, on the Ruby in `RUBY` (`RUBY=/path/to/fluxpinel script/gem_test`), or compiled by the Spinel in `SPINEL` (`SPINEL=spinel script/gem_test`). `script/gem_test --oracle` writes their `.expected` snapshots with the pg gem.
+
 ## Comparing against libpq and the pg gem
 
 Install the `pg` gem (precompiled gems bundle libpq 18; check `ruby -rpg -e 'p PG.library_version'` is `>= 180000`, or compile against system libpq 18 with `gem install pg --platform=ruby -- --with-pg-config=/path/to/pg_config`).

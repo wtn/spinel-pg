@@ -1,0 +1,71 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Run test/gem against a throwaway PostgreSQL server and compare each file's
+# output with its .expected snapshot, which comes from the pg gem.
+#
+#   script/gem_test                    the tests on this Ruby
+#   RUBY=/path/to/fluxpinel script/gem_test
+#   SPINEL=spinel script/gem_test      the tests compiled by this Spinel
+#   script/gem_test --oracle           write the snapshots with the pg gem
+#
+# Needs initdb and pg_ctl on PATH. The server listens on a unix socket in its
+# own temporary directory only.
+require "fileutils"
+require "open3"
+require "rbconfig"
+require "tmpdir"
+
+root = File.expand_path("..", __dir__)
+oracle = ARGV.delete("--oracle")
+ruby = ENV["RUBY"] || RbConfig.ruby
+spinel = ENV["SPINEL"] unless oracle
+env = ENV.keys.grep(/\APG/).to_h { |name| [name, nil] }
+failed = 0
+
+dir = Dir.mktmpdir("spinel-pg", "/tmp")
+launched = false
+begin
+  data = File.join(dir, "data")
+  out, status = Open3.capture2e(env, "initdb", "-D", data, "-E", "UTF8", "--locale=C", "-U", "spinel_test", "--auth=trust", "-N")
+  abort out unless status.success?
+  options = "-c listen_addresses='' -p 16466 -k '#{dir}' -c fsync=off"
+  launched = true
+  system(env, "pg_ctl", "-D", data, "-o", options, "-l", File.join(dir, "log"), "-w", "start", out: File::NULL) or
+    abort File.read(File.join(dir, "log"))
+  test_env = env.merge("PGHOST" => dir, "PGPORT" => "16466", "PGUSER" => "spinel_test", "PGDATABASE" => "postgres")
+  paths = oracle ? [] : ["-I", File.join(root, "gem"), "-I", root]
+  files = Dir[File.join(root, "test/gem/*_test.rb")].sort
+  commands = files.to_h { |file| [file, [ruby, *paths, file]] }
+  if spinel
+    builds = files.map do |file|
+      binary = File.join(dir, File.basename(file, ".rb"))
+      commands[file] = [binary]
+      Thread.new { Open3.capture2e(env, spinel, *paths, file, "-o", binary) }
+    end
+    builds.map(&:value).each { |log, built| abort log unless built.success? }
+  end
+  files.each do |file|
+    out, err, status = Open3.capture3(test_env, *commands[file])
+    snapshot = "#{file}.expected"
+    if status.success? && oracle
+      File.write(snapshot, out)
+      puts "wrote #{snapshot}"
+    elsif status.success? && out == File.read(snapshot)
+      puts "ok   #{File.basename(file)}"
+    else
+      failed += 1
+      puts "FAIL #{File.basename(file)}#{" (#{status})" unless status.success?}"
+      puts err.lines.last(5)
+      puts Open3.capture2("diff", snapshot, "-", stdin_data: out).first unless oracle
+    end
+  end
+ensure
+  # A server that didn't report ready may still be starting.
+  if launched && !system(env, "pg_ctl", "-D", data, "stop", "-m", "immediate", out: File::NULL)
+    warn "couldn't stop the server, which may still be running; keeping #{dir}"
+  else
+    FileUtils.remove_entry(dir)
+  end
+end
+exit(failed == 0 ? 0 : 1)
